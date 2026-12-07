@@ -1,0 +1,34 @@
+
+import random
+
+def fitness(x):
+    return x * x
+
+size = 6
+population = [random.randint(-10, 10) for i in range(size)]
+best = min(population, key=fitness)
+
+for g in range(6):
+    population.sort(key=fitness)
+    if fitness(population[0]) < fitness(best):
+        best = population[0]
+    print("Generation:", g + 1)
+    print("Best x:", population[0])
+    print("Minimum function value:", fitness(population[0]))
+
+    parents = population[:3]
+    new_population = []
+
+    while len(new_population) < size:
+        p1, p2 = random.choice(parents), random.choice(parents)
+        child = (p1 + p2) // 2
+
+        if random.random() < 0.1:
+            child += random.choice([-1, 1])
+
+        new_population.append(max(-10, min(10, child)))
+
+    population = new_population
+print("Nikhitha S (1BM24CS189)")
+print("Best solution:", best)
+print("Minimum function value:", fitness(best))
