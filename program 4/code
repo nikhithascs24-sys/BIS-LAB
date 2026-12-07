@@ -1,0 +1,44 @@
+import random
+
+
+students = ['A', 'A', 'B', 'B', 'C', 'C']
+
+def fitness(arr):
+    count = 0
+    for i in range(len(arr)-1):
+        if arr[i] == arr[i+1]:
+            count += 1
+    return count
+
+
+nests = 5
+iterations = 100
+pa = 0.25
+
+
+population = [random.sample(students, len(students))
+              for _ in range(nests)]
+
+for _ in range(iterations):
+
+
+    new_nest = random.sample(students, len(students))
+
+  
+    j = random.randint(0, nests-1)
+
+    if fitness(new_nest) < fitness(population[j]):
+        population[j] = new_nest
+
+  
+    population.sort(key=fitness)
+
+    if random.random() < pa:
+        population[-1] = random.sample(students, len(students))
+
+
+best = min(population, key=fitness)
+
+print("Nikhitha S (1BM24CS189)")
+print("Best Seating Arrangement:", best)
+print("Fitness:", fitness(best))
