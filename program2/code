@@ -1,0 +1,95 @@
+
+import numpy as np
+
+
+profit = np.array([40, 30])
+cost = np.array([30, 20])
+budget = 1000
+capacity = 40
+particles = 30
+iterations = 100
+w = 0.7
+c1 = 1.5
+c2 = 1.5
+np.random.seed(42)
+
+position = np.random.uniform(0, 40, (particles, 2))
+velocity = np.random.uniform(-1, 1, (particles, 2))
+
+def repair(p):
+    p = np.clip(p, 0, capacity)
+
+    if np.sum(p) > capacity:
+        p = p * capacity / np.sum(p)
+
+    if np.sum(p * cost) > budget:
+        p = p * budget / np.sum(p * cost)
+
+    return p
+
+for i in range(particles):
+    position[i] = repair(position[i])
+
+def fitness(p):
+    return -np.sum(p * profit)
+
+
+pbest = position.copy()
+pbest_score = np.array([fitness(p) for p in position])
+
+best_index = np.argmin(pbest_score)
+gbest = pbest[best_index].copy()
+gbest_score = pbest_score[best_index]
+
+history = []
+
+for iteration in range(iterations):
+    for i in range(particles):
+
+        r1 = np.random.rand(2)
+        r2 = np.random.rand(2)
+
+        velocity[i] = (
+            w * velocity[i]
+            + c1 * r1 * (pbest[i] - position[i])
+            + c2 * r2 * (gbest - position[i])
+        )
+
+        position[i] = repair(position[i] + velocity[i])
+
+        score = fitness(position[i])
+
+        if score < pbest_score[i]:
+            pbest[i] = position[i].copy()
+            pbest_score[i] = score
+
+        if score < gbest_score:
+            gbest = position[i].copy()
+            gbest_score = score
+
+    history.append(-gbest_score)
+
+best_profit = -1
+best_a = 0
+best_b = 0
+
+for a in range(capacity + 1):
+    for b in range(capacity + 1 - a):
+        total_cost = a * cost[0] + b * cost[1]
+        total_profit = a * profit[0] + b * profit[1]
+
+        if total_cost <= budget and total_profit > best_profit:
+            best_profit = total_profit
+            best_a = a
+            best_b = b
+
+print("\nPROFIT ANALYSIS USING PSO")
+print("-------------------------")
+print("Nikhitha S 1BM24CS189")
+print("-------------------------")
+print("Best production plan:")
+print("Product A:", best_a, "units")
+print("Product B:", best_b, "units")
+print("Total units produced:", best_a + best_b)
+print("Total cost: Rs.", best_a * 30 + best_b * 20)
+print("Maximum profit: Rs.", best_profit)
