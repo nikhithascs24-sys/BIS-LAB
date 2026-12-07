@@ -1,0 +1,77 @@
+
+import numpy as np
+import random
+
+cities = ["A", "B", "C", "D"]
+
+distance = np.array([
+[0, 2, 5, 7],
+[2, 0, 3, 4],
+[5, 3, 0, 2],
+[7, 4, 2, 0]
+])
+
+alpha = 1
+beta = 2
+gamma = 0.5
+ants = 10
+iterations = 100
+n = len(cities)
+
+pheromone = np.ones((n, n))
+best_route = None
+best_distance = float("inf")
+
+for it in range(iterations):
+    routes = []
+    lengths = []
+
+    for ant in range(ants):
+        route = [0]
+
+        while len(route) < n:
+            current = route[-1]
+            choices = [j for j in range(n) if j not in route]
+            weights = []
+
+            for j in choices:
+                weights.append(
+                    pheromone[current][j]**alpha *
+                    (1 / distance[current][j])**beta
+                )
+
+            probabilities = np.array(weights) / sum(weights)
+            next_city = random.choices(
+                choices, weights=probabilities
+            )[0]
+            route.append(next_city)
+
+        route.append(0)
+
+        length = sum(
+            distance[route[i]][route[i + 1]]
+            for i in range(n)
+        )
+
+        routes.append(route)
+        lengths.append(length)
+
+        if length < best_distance:
+            best_distance = length
+            best_route = route.copy()
+
+    pheromone *= (1 - gamma)
+
+    for i in range(ants):
+        for j in range(n):
+            a = routes[i][j]
+            b = routes[i][j + 1]
+            pheromone[a][b] += 1 / lengths[i]
+            pheromone[b][a] += 1 / lengths[i]
+
+
+print("Nikhitha S (1BM24CS189)")
+
+print("Best route:")
+print(" -> ".join(cities[i] for i in best_route))
+print("Shortest distance:", best_distance)
