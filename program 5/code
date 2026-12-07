@@ -1,0 +1,58 @@
+import numpy as np
+
+demand = 300
+
+lower = np.array([50, 50, 50])
+upper = np.array([200, 150, 100])
+
+a = np.array([0.004, 0.006, 0.009])
+b = np.array([5, 4, 3])
+c = np.array([150, 120, 100])
+
+N = 20
+T = 100
+
+def fitness(x):
+    cost = np.sum(a*x*x + b*x + c)
+    penalty = 1000 * abs(np.sum(x) - demand)
+    return cost + penalty
+
+X = np.random.uniform(lower, upper, (N, 3))
+
+for t in range(T):
+
+    scores = np.array([fitness(x) for x in X])
+    order = np.argsort(scores)
+
+    alpha = X[order[0]]
+    beta = X[order[1]]
+    delta = X[order[2]]
+
+    control = 2 - 2*t/T
+
+    for i in range(N):
+
+        A1 = 2*control*np.random.rand(3) - control
+        C1 = 2*np.random.rand(3)
+        X1 = alpha - A1*abs(C1*alpha - X[i])
+
+        A2 = 2*control*np.random.rand(3) - control
+        C2 = 2*np.random.rand(3)
+        X2 = beta - A2*abs(C2*beta - X[i])
+
+        A3 = 2*control*np.random.rand(3) - control
+        C3 = 2*np.random.rand(3)
+        X3 = delta - A3*abs(C3*delta - X[i])
+
+        X[i] = (X1 + X2 + X3)/3
+        X[i] = np.clip(X[i], lower, upper)
+
+best = X[np.argmin([fitness(x) for x in X])]
+
+print("Generator outputs:")
+print("Nikhitha S (1BM24CS189)")
+for i in range(3):
+    print("Generator", i+1, ":", round(best[i], 2), "MW")
+
+print("Total generation:", round(np.sum(best), 2), "MW")
+print("Minimum cost:", round(fitness(best), 2))
